@@ -1,0 +1,67 @@
+---
+/**
+ * posts.astro
+ * Blog posts page displaying all posts in a responsive grid layout
+ * 
+ * Features:
+ * - Grid layout of post cards with hover effects
+ * - All posts displayed on a single page
+ * - Responsive design with 1-3 columns based on screen size
+ * - Posts sourced from Markdown files in content/posts
+ */
+
+// Import layout components
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/posts/PostCard.astro';
+
+// Import content collection utilities
+import { getCollection } from 'astro:content';
+
+// Get all posts from the content collection, excluding drafts
+const allPosts = await getCollection('posts', ({ data }) => {
+  return import.meta.env.PROD ? !data.draft : true;
+});
+
+// Sort posts by date (newest first)
+const sortedPosts = allPosts.sort((a, b) => 
+  new Date(b.data.date).getTime() - new Date(a.data.date).getTime()
+);
+
+// Count total posts for display
+const totalPosts = sortedPosts.length;
+---
+
+<BaseLayout 
+  title="Blog Posts"
+  description="Browse all my blog posts and articles"
+  heroTitle="Blog Posts"
+  showHero={true}
+>
+  <div class="container mx-auto px-4 py-8">
+    <h1 class="text-3xl font-bold mb-6 text-gray-900 dark:text-gray-100">
+      All Posts <span class="text-gray-500 text-xl">({totalPosts} posts)</span>
+    </h1>
+    
+    {sortedPosts.length > 0 ? (
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
+        {sortedPosts.map(post => (
+          <PostCard
+            title={post.data.title}
+            slug={post.slug}
+            description={post.data.description}
+            date={post.data.date}
+            tags={post.data.tags}
+            coverImage={post.data.coverImage}
+          />
+        ))}
+      </div>
+    ) : (
+      <div class="text-center py-16 bg-gray-50 dark:bg-gray-800 rounded-xl shadow-inner">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 mx-auto text-gray-400 dark:text-gray-500 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+        </svg>
+        <p class="text-lg text-gray-600 dark:text-gray-400">No posts found.</p>
+      </div>
+    )}
+  </div>
+</BaseLayout>

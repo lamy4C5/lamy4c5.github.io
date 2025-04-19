@@ -1,0 +1,43 @@
+---
+/**
+ * index.astro
+ * Homepage for personal website
+ *
+ * Renders the hero/top visual and main content.
+ *
+ * To customize:
+ * - Edit layout components in src/components/layout/
+ * - Add homepage content below the <h1> as needed
+ */
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout 
+  title="Welcome to My Personal Website" 
+  description="Personal website with blog, projects, and more"
+  heroTitle="Welcome"
+>
+  <!-- Main content starts below the hero section with proper spacing -->
+  <div class="max-w-4xl mx-auto px-4 py-12">
+    <h1 class="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-4">Welcome to My Personal Website</h1>
+    <p class="text-gray-600 dark:text-gray-300 mb-6">
+      This is my personal website where I share my blog posts, projects, and more about myself.
+      Feel free to explore the different sections and get to know more about me and my work.
+    </p>
+    
+    <!-- Featured content cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
+      <div class="p-6 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm hover:shadow-md transition-shadow duration-200 bg-white dark:bg-gray-800">
+        <h2 class="text-xl font-semibold text-gray-800 dark:text-gray-200 mb-2">Latest Posts</h2>
+        <p class="text-gray-600 dark:text-gray-300 mb-4">Check out my latest thoughts and articles.</p>
+        <a href="/posts" class="text-blue-600 dark:text-blue-400 font-medium hover:underline">View Posts &rarr;</a>
+      </div>
+      
+      <div class="p-6 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm hover:shadow-md transition-shadow duration-200 bg-white dark:bg-gray-800">
+        <h2 class="text-xl font-semibold text-gray-800 dark:text-gray-200 mb-2">My Projects</h2>
+        <p class="text-gray-600 dark:text-gray-300 mb-4">Explore the projects I've been working on.</p>
+        <a href="/projects" class="text-blue-600 dark:text-blue-400 font-medium hover:underline">View Projects &rarr;</a>
+      </div>
+    </div>
+  </div>
+</BaseLayout> 
