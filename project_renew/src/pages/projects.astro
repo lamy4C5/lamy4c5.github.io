@@ -1,0 +1,54 @@
+---
+/**
+ * projects.astro
+ * Projects page for personal website
+ *
+ * Displays a showcase of projects dynamically fetched from content collection.
+ */
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard from '../components/projects/ProjectCard.astro';
+
+// Get all projects and sort by date (newest first)
+const projects = await getCollection('projects', ({ data }) => {
+  return !data.draft;
+});
+
+const sortedProjects = projects.sort((a, b) => {
+  return new Date(b.data.date).valueOf() - new Date(a.data.date).valueOf();
+});
+---
+
+<BaseLayout 
+  title="My Projects" 
+  description="Portfolio of my projects and work"
+  heroTitle="Projects"
+>
+  <main class="max-w-6xl mx-auto px-4 py-12">
+    <div class="text-center mb-12">
+      <h1 class="text-4xl font-bold text-gray-900 dark:text-gray-100 mb-4">My Projects</h1>
+      <p class="text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
+        A showcase of my work, experiments, and open source contributions.
+        All code is available on <a href="https://github.com/lamy4C5" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline">GitHub</a>.
+      </p>
+    </div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      {sortedProjects.map((project) => (
+        <ProjectCard
+          title={project.data.title}
+          slug={project.slug}
+          description={project.data.description}
+          tags={project.data.tags}
+          coverImage={project.data.coverImage}
+        />
+      ))}
+    </div>
+
+    {sortedProjects.length === 0 && (
+      <div class="text-center py-12">
+        <p class="text-gray-500 dark:text-gray-400">No projects found yet. Check back soon!</p>
+      </div>
+    )}
+  </main>
+</BaseLayout>

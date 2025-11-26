@@ -1,0 +1,46 @@
+---
+/**
+ * [slug].astro
+ * Dynamic route for individual blog posts
+ * 
+ * Features:
+ * - Fetches post data from content collection based on slug
+ * - Renders Markdown content with full styling
+ * - Uses PostLayout for consistent styling
+ * - Returns 404 if post not found
+ */
+
+import { getCollection } from 'astro:content';
+import PostLayout from '../../layouts/PostLayout.astro';
+
+// This function generates all possible post routes at build time
+export async function getStaticPaths() {
+  const posts = await getCollection('posts');
+  
+  return posts.map(post => ({
+    params: { slug: post.slug },
+    props: { post },
+  }));
+}
+
+// The post data is available as a prop
+const { post } = Astro.props;
+
+// Get the rendered content
+const { Content } = await post.render();
+
+// Extract frontmatter data
+const { title, description, date, coverImage, tags } = post.data;
+---
+
+<PostLayout
+  title={title}
+  description={description}
+  date={date}
+  coverImage={coverImage}
+  tags={tags}
+>
+  <div class="prose dark:prose-invert prose-lg max-w-none">
+    <Content />
+  </div>
+</PostLayout> 

@@ -1,0 +1,137 @@
+/*
+ * global.css
+ * Global stylesheet for Astro project using Tailwind CSS
+ *
+ * To customize base styles, add your CSS below the Tailwind directives.
+ * You can override Tailwind defaults or add custom classes here.
+ */
+
+ @tailwind base;
+ @tailwind components;
+ @tailwind utilities;
+ 
+ /* Base styles and dark mode transitions */
+ @layer base {
+   html {
+     scroll-behavior: smooth;
+   }
+ 
+   body {
+     @apply bg-white text-gray-900 transition-colors duration-300 ease-in-out min-h-screen flex flex-col;
+   }
+ 
+   .dark body {
+     @apply bg-gray-900 text-gray-100;
+   }
+ 
+   a {
+     @apply text-blue-600 hover:text-blue-800 transition-colors duration-300;
+   }
+ 
+   .dark a {
+     @apply text-blue-300 hover:text-blue-400;
+   }
+ }
+ 
+ /* Set minimum height for html and body to enable footer sticking to bottom */
+ html, body {
+   height: 100%;
+   margin: 0;
+ }
+
+ /*when using left TOC, add padding under the navbar(prevent overlay) */
+ article :is(h2, h3, h4) {
+  scroll-margin-top: 100px;
+}
+
+ 
+ /* Apply flex column layout to body to push footer to bottom */
+ body {
+   display: flex;
+   flex-direction: column;
+   min-height: 100vh;
+ }
+ 
+ /* Make main content grow to push footer down and ensure proper z-index */
+ main {
+   flex: 1 0 auto;
+   position: relative;
+   z-index: 10; /* Ensures main content is above the hero section */
+ }
+
+ /* Dark mode section backgrounds with better visual separation */
+ .dark nav {
+   border-bottom-color: rgba(75, 85, 99, 0.4) !important;
+ }
+ 
+ .dark main {
+   @apply bg-gray-900 !important;
+ }
+ 
+ .dark footer {
+   @apply bg-gray-950 !important;
+   border-top: 1px solid rgba(75, 85, 99, 0.4);
+ }
+ 
+ /* Section background with light/dark mode support */
+ .section-bg {
+   @apply bg-gray-100 transition-colors duration-300;
+ }
+ 
+ .dark .section-bg {
+   @apply bg-gray-800;
+ }
+ 
+ 
+ /* Card styling with dark mode support */
+ .card {
+   @apply bg-white border border-gray-200 rounded-lg shadow-sm transition-colors duration-300;
+ }
+ 
+ .dark .card {
+   @apply bg-gray-800 border-gray-700;
+ }
+ 
+ /* Content container styles */
+ .content-container {
+   @apply bg-white dark:bg-gray-900 rounded-lg p-6 shadow-sm;
+ }
+ 
+ /* Secondary section background */
+ .section-bg-alt {
+   @apply bg-blue-50 dark:bg-gray-800/50 transition-colors duration-300;
+ }
+
+ /* 3D transform utilities */
+ .transform-gpu {
+   transform: translateZ(0);
+   backface-visibility: hidden;
+   -webkit-backface-visibility: hidden;
+ }
+
+ .transform-style-preserve-3d {
+   transform-style: preserve-3d;
+   -webkit-transform-style: preserve-3d;
+ }
+
+ /* Line clamp fallbacks if plugin isn't working */
+ .line-clamp-2 {
+   display: -webkit-box;
+   -webkit-line-clamp: 2;
+   -webkit-box-orient: vertical;
+   overflow: hidden;
+ }
+
+ .line-clamp-3 {
+   display: -webkit-box;
+   -webkit-line-clamp: 3;
+   -webkit-box-orient: vertical;
+   overflow: hidden;
+ }
+ 
+ /*
+ Example: Change the default body font or background color here
+ body {
+   @apply bg-gray-50 text-gray-900;
+ }
+ */ 

@@ -1,0 +1,35 @@
+---
+/**
+ * projects/[slug].astro
+ * Dynamic route for individual project pages
+ */
+
+import { getCollection } from 'astro:content';
+import ProjectLayout from '../../layouts/ProjectLayout.astro';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  
+  return projects.map(project => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+const { Content } = await project.render();
+const { title, description, date, coverImage, tags, repoUrl, demoUrl } = project.data;
+---
+
+<ProjectLayout
+  title={title}
+  description={description}
+  date={date}
+  coverImage={coverImage}
+  tags={tags}
+  repoUrl={repoUrl}
+  demoUrl={demoUrl}
+>
+  <Content />
+</ProjectLayout>
+
