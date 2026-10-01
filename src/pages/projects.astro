@@ -37,7 +37,7 @@ const sortedProjects = projects.sort((a, b) => {
       {sortedProjects.map((project) => (
         <ProjectCard
           title={project.data.title}
-          slug={project.slug}
+          slug={project.id}
           description={project.data.description}
           tags={project.data.tags}
           coverImage={project.data.coverImage}

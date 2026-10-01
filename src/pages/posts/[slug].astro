@@ -10,7 +10,7 @@
  * - Returns 404 if post not found
  */
 
-import { getCollection } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 import PostLayout from '../../layouts/PostLayout.astro';
 
 // This function generates all possible post routes at build time
@@ -18,7 +18,7 @@ export async function getStaticPaths() {
   const posts = await getCollection('posts');
   
   return posts.map(post => ({
-    params: { slug: post.slug },
+    params: { slug: post.id },
     props: { post },
   }));
 }
@@ -27,7 +27,7 @@ export async function getStaticPaths() {
 const { post } = Astro.props;
 
 // Get the rendered content
-const { Content } = await post.render();
+const { Content } = await render(post);
 
 // Extract frontmatter data
 const { title, description, date, coverImage, tags } = post.data;
