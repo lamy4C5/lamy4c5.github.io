@@ -1,10 +1,9 @@
 // @ts-check
 // astro.config.mjs
 // Astro configuration file for personal website project
-// Includes Tailwind CSS integration and Markdown support
+// Tailwind CSS runs through PostCSS (postcss.config.js); includes Markdown support
 
 import { defineConfig } from 'astro/config';
-import tailwind from '@astrojs/tailwind';
 import mdx from '@astrojs/mdx';
 
 // https://astro.build/config
@@ -12,7 +11,6 @@ export default defineConfig({
   site: 'https://lamy4c5.github.io',
   base: '/',
   integrations: [
-    tailwind(),
     mdx()
   ],
   markdown: {
