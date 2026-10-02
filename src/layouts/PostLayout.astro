@@ -1,7 +1,8 @@
 ---
 /**
  * PostLayout.astro
- * Uses BaseLayout wrapper for modern blog layout with fixed TOC and scroll-aware spacing
+ * Uses BaseLayout wrapper for blog posts: typographic header, cover image,
+ * reading-width article with a sticky table of contents, then comments.
  */
 
 import BaseLayout from './BaseLayout.astro';
@@ -16,128 +17,76 @@ export interface Props {
 }
 
 const { title, description, date, coverImage, tags } = Astro.props;
+// Read in UTC so the day never shifts with the build machine's timezone
 const formattedDate = new Date(date).toLocaleDateString('en-US', {
-  year: 'numeric', month: 'long', day: 'numeric'
+  year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC'
 });
+// "post" is a catch-all tag, so it isn't worth showing
+const visibleTags = tags.filter((tag) => tag.toLowerCase() !== 'post');
 ---
 
-<BaseLayout title="Blog Post" description={description} image={coverImage}>
-  <header class="w-full pt-36 pb-12 bg-white dark:bg-gray-900">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6">
-      <a href="/posts" class="inline-flex items-center text-blue-600 dark:text-blue-400 mb-6 hover:underline">
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-        Back to all posts
-      </a>
-      <h1 class="text-4xl md:text-5xl font-extrabold mb-4 leading-tight tracking-tight">{title}</h1>
-      <p class="text-gray-500 dark:text-gray-400">{formattedDate}</p>
-    </div>
-  </header>
+<BaseLayout title={title} description={description} image={coverImage} showHero={false}>
+  <div class="mx-auto max-w-5xl px-4 pb-24 pt-12 sm:px-6">
+    <a href="/posts" class="font-mono text-xs text-muted transition-colors hover:text-ink">&larr; all posts</a>
 
-  <div class="w-full bg-white dark:bg-gray-900 mb-12">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6">
-      <div class="w-full aspect-video overflow-hidden rounded-xl shadow-md">
-        <img src={coverImage} alt={title} class="w-full h-full object-cover" />
+    <header class="mt-8 max-w-3xl">
+      <div class="eyebrow flex flex-wrap gap-x-4 gap-y-1">
+        <time datetime={new Date(date).toISOString().slice(0, 10)}>{formattedDate}</time>
+        {visibleTags.map((tag) => <span>#{tag.toLowerCase()}</span>)}
       </div>
+      <h1 class="mt-4 text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl">{title}</h1>
+      <p class="mt-5 text-lg leading-relaxed text-muted">{description}</p>
+    </header>
+
+    {coverImage && (
+      <figure class="mt-10 overflow-hidden rounded-lg border border-line">
+        <img src={coverImage} alt="" class="aspect-[2/1] w-full object-cover" />
+      </figure>
+    )}
+
+    <div class="mt-12 lg:grid lg:grid-cols-[minmax(0,1fr)_13rem] lg:gap-16">
+      <article class="post-body prose prose-lg max-w-[68ch]">
+        <slot />
+      </article>
+
+      <aside class="hidden lg:block">
+        <nav id="toc" class="sticky top-28 hidden" aria-label="Table of contents">
+          <p class="eyebrow mb-3">On this page</p>
+          <ul id="toc-list" class="border-l border-line text-sm"></ul>
+        </nav>
+      </aside>
     </div>
+
+    <section class="mt-16 max-w-[68ch] border-t border-line pt-10">
+      <h2 class="eyebrow mb-6">Comments</h2>
+      <Comments />
+    </section>
   </div>
 
-  <main class="flex-grow bg-white dark:bg-gray-900">
-    <div class="relative flex flex-col lg:flex-row gap-16 px-2 sm:px-4">
-      <aside class="hidden lg:block w-[230px] ml-2 sticky top-28 self-start">
-        <div id="toc" class="bg-white dark:bg-gray-800 p-4 rounded-lg shadow border border-gray-200 dark:border-gray-700">
-          <h2 class="text-lg font-bold mb-3">Table of Contents</h2>
-          <p class="text-sm text-gray-500 dark:text-gray-400 italic">Loading...</p>
-        </div>
-      </aside>
-
-      <div class="flex-1 max-w-4xl">
-        <article class="prose dark:prose-invert prose-lg max-w-none">
-          <p class="text-xl text-gray-700 dark:text-gray-300 mb-8 font-medium leading-relaxed">{description}</p>
-          <slot />
-        </article>
-
-        <div class="mt-12 pt-10 border-t border-gray-200 dark:border-gray-700 pb-24">
-          <h2 class="text-2xl font-bold mb-8">Comments</h2>
-          <Comments />
-        </div>
-      </div>
-    </div>
-  </main>
-
-  <style>
-    article :is(h2, h3, h4) {
-      scroll-margin-top: 180px;
-    }
-    .prose h1 {
-      font-size: 2.75rem;
-      font-weight: 900;
-      line-height: 1.2;
-      margin-top: 2rem;
-      margin-bottom: 2rem;
-    }
-    .prose h2 {
-      font-size: 2rem;
-      font-weight: 800;
-      border-left: 4px solid #3b82f6;
-      padding-left: 1rem;
-      background-color: rgba(59, 130, 246, 0.05);
-      margin-top: 3rem;
-      margin-bottom: 1.25rem;
-    }
-    .prose h3 {
-      font-size: 1.5rem;
-      font-weight: 700;
-      margin-top: 2.5rem;
-      margin-bottom: 1rem;
-    }
-    .prose blockquote {
-      font-style: italic;
-      border-left: 4px solid #60a5fa;
-      background-color: rgba(96, 165, 250, 0.05);
-      padding-left: 1rem;
-      margin: 2rem 0;
-    }
-    .prose pre {
-      background-color: #f3f4f6;
-      padding: 1rem;
-      border-radius: 0.5rem;
-      border: 1px solid #e5e7eb;
-    }
-    .dark .prose pre {
-      background-color: #1f2937;
-      border-color: #374151;
-    }
-    .prose code {
-      background-color: rgba(243, 244, 246, 0.5);
-      padding: 0.2em 0.4em;
-      border-radius: 0.25rem;
-    }
-    .dark .prose code {
-      background-color: rgba(31, 41, 55, 0.5);
-    }
-  </style>
-
   <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      const article = document.querySelector('article');
-      const toc = document.getElementById('toc');
-      if (!article || !toc) return;
+    const article = document.querySelector('article');
+    const toc = document.getElementById('toc');
+    const tocList = document.getElementById('toc-list');
 
+    if (article && toc && tocList) {
       const headings = article.querySelectorAll('h2, h3');
-      if (headings.length === 0) return;
 
-      toc.innerHTML = '<h2 class="text-lg font-bold mb-3">Table of Contents</h2>';
       headings.forEach((heading) => {
-        const text = heading.textContent;
-        const id = heading.id || (text ? text.toLowerCase().replace(/[^a-z0-9]+/g, '-') : '');
+        const text = heading.textContent ?? '';
+        const id = heading.id || text.toLowerCase().replace(/[^a-z0-9]+/g, '-');
         heading.id = id;
 
         const link = document.createElement('a');
         link.href = `#${id}`;
         link.textContent = text;
-        link.className = 'block text-sm text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 py-1 px-2 rounded transition-colors';
-        toc.appendChild(link);
+        link.className = `-ml-px block border-l border-transparent py-1 text-muted transition-colors hover:border-ink hover:text-ink ${heading.tagName === 'H3' ? 'pl-6' : 'pl-3'}`;
+
+        const item = document.createElement('li');
+        item.appendChild(link);
+        tocList.appendChild(item);
       });
-    });
+
+      if (headings.length > 0) toc.classList.remove('hidden');
+    }
   </script>
 </BaseLayout>

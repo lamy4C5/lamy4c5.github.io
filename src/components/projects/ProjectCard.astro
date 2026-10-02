@@ -1,7 +1,7 @@
 ---
 /**
  * ProjectCard.astro
- * A card component for displaying projects
+ * A card component for displaying projects (whole card is one link)
  */
 
 interface Props {
@@ -17,77 +17,29 @@ const { title, slug, description, tags, coverImage } = Astro.props;
 const projectUrl = `/projects/${slug}`;
 ---
 
-<div class="group h-full rounded-xl overflow-hidden bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 shadow-sm hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 flex flex-col">
-  <!-- Card header with image (clickable) -->
-  <a href={projectUrl} class="block no-underline overflow-hidden flex-shrink-0">
-    <div class="relative aspect-video overflow-hidden bg-gray-100 dark:bg-gray-700">
-      {coverImage ? (
-        <img 
-          src={coverImage} 
-          alt={title}
-          class="w-full h-full object-cover transition-transform duration-500 ease-in-out group-hover:scale-110"
-        />
-      ) : (
-        <div class="w-full h-full flex items-center justify-center text-gray-400 dark:text-gray-500">
-          <svg class="w-12 h-12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-          </svg>
-        </div>
-      )}
-      <!-- Gradient overlay -->
-      <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+<a href={projectUrl} class="group flex h-full flex-col overflow-hidden rounded-lg border border-line bg-surface transition-colors duration-300 hover:border-muted/50">
+  <!-- Cards without a cover image stay text-only -->
+  {coverImage && (
+    <div class="aspect-[16/10] overflow-hidden border-b border-line bg-paper">
+      <img
+        src={coverImage}
+        alt=""
+        loading="lazy"
+        class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+      />
     </div>
-  </a>
-  
-  <!-- Card content -->
-  <div class="flex flex-col flex-grow p-5">
-    <div class="mb-2 flex flex-wrap gap-2">
-      {tags.slice(0, 3).map(tag => (
-        <span class="px-2 py-0.5 bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-300 text-xs rounded-full border border-blue-100 dark:border-blue-800">
-          {tag}
-        </span>
-      ))}
-    </div>
-    
-    <a href={projectUrl} class="no-underline group-hover:no-underline">
-      <h3 class="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2 line-clamp-2 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-        {title}
-      </h3>
-    </a>
-    
-    <p class="text-gray-600 dark:text-gray-300 text-sm mb-4 flex-grow line-clamp-3">
+  )}
+
+  <div class="flex min-h-[11rem] flex-1 flex-col p-5">
+    <h3 class="font-medium text-ink">{title}</h3>
+    <p class="mt-1.5 line-clamp-2 flex-1 text-sm leading-relaxed text-muted">
       {description}
     </p>
-    
-    <div class="mt-auto pt-4 border-t border-gray-100 dark:border-gray-700 flex justify-between items-center">
-      <a href={projectUrl} class="inline-flex items-center text-blue-600 dark:text-blue-400 font-medium text-sm hover:text-blue-700 dark:hover:text-blue-300 transition-colors group-hover:translate-x-1 duration-300 no-underline">
-        View Details
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1 transition-transform duration-300 group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-        </svg>
-      </a>
+    <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap gap-x-3 gap-y-1 font-mono text-xs text-muted">
+        {tags.slice(0, 3).map((tag) => <span>#{tag.toLowerCase()}</span>)}
+      </div>
+      <span class="text-muted transition-transform duration-300 group-hover:translate-x-1 group-hover:text-ink" aria-hidden="true">&rarr;</span>
     </div>
   </div>
-</div>
-
-<style>
-  .line-clamp-2 {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-  
-  .line-clamp-3 {
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
-  a.no-underline {
-    text-decoration: none;
-    color: inherit;
-  }
-</style>
-
+</a>

@@ -2,136 +2,99 @@
  * global.css
  * Global stylesheet for Astro project using Tailwind CSS
  *
- * To customize base styles, add your CSS below the Tailwind directives.
- * You can override Tailwind defaults or add custom classes here.
+ * Theme tokens live here as RGB triplets. Tailwind exposes them as
+ * bg-paper, bg-surface, text-ink, text-muted and border-line
+ * (see tailwind.config.js). Change a value here to re-theme the whole site.
  */
 
- @tailwind base;
- @tailwind components;
- @tailwind utilities;
- 
- /* Base styles and dark mode transitions */
- @layer base {
-   html {
-     scroll-behavior: smooth;
-   }
- 
-   body {
-     @apply bg-white text-gray-900 transition-colors duration-300 ease-in-out min-h-screen flex flex-col;
-   }
- 
-   .dark body {
-     @apply bg-gray-900 text-gray-100;
-   }
- 
-   a {
-     @apply text-blue-600 hover:text-blue-800 transition-colors duration-300;
-   }
- 
-   .dark a {
-     @apply text-blue-300 hover:text-blue-400;
-   }
- }
- 
- /* Set minimum height for html and body to enable footer sticking to bottom */
- html, body {
-   height: 100%;
-   margin: 0;
- }
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
- /*when using left TOC, add padding under the navbar(prevent overlay) */
- article :is(h2, h3, h4) {
+@layer base {
+  :root {
+    --paper: 250 250 249;   /* page background */
+    --surface: 255 255 255; /* cards, menus, code blocks */
+    --ink: 28 25 23;        /* primary text */
+    --muted: 120 113 108;   /* secondary text */
+    --line: 231 229 228;    /* hairline borders */
+    color-scheme: light;
+  }
+
+  .dark {
+    --paper: 12 10 9;
+    --surface: 28 25 23;
+    --ink: 245 245 244;
+    --muted: 168 162 158;
+    --line: 41 37 36;
+    color-scheme: dark;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-paper text-ink font-sans antialiased transition-colors duration-300;
+    font-feature-settings: 'ss01';
+  }
+
+  ::selection {
+    @apply bg-ink text-paper;
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--ink));
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+/* Keep the footer at the bottom of short pages */
+html, body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+main {
+  flex: 1 0 auto;
+  position: relative;
+  z-index: 10;
+}
+
+/* Leave room under the fixed navbar when jumping to a heading */
+article :is(h2, h3, h4) {
   scroll-margin-top: 100px;
 }
 
- 
- /* Apply flex column layout to body to push footer to bottom */
- body {
-   display: flex;
-   flex-direction: column;
-   min-height: 100vh;
- }
- 
- /* Make main content grow to push footer down and ensure proper z-index */
- main {
-   flex: 1 0 auto;
-   position: relative;
-   z-index: 10; /* Ensures main content is above the hero section */
- }
+/* Posts and projects open with an H1 that repeats the title
+   already shown in the page header (PostLayout / ProjectLayout) */
+.post-body > h1:first-child {
+  display: none;
+}
 
- /* Dark mode section backgrounds with better visual separation */
- .dark nav {
-   border-bottom-color: rgba(75, 85, 99, 0.4) !important;
- }
- 
- .dark main {
-   @apply bg-gray-900 !important;
- }
- 
- .dark footer {
-   @apply bg-gray-950 !important;
-   border-top: 1px solid rgba(75, 85, 99, 0.4);
- }
- 
- /* Section background with light/dark mode support */
- .section-bg {
-   @apply bg-gray-100 transition-colors duration-300;
- }
- 
- .dark .section-bg {
-   @apply bg-gray-800;
- }
- 
- 
- /* Card styling with dark mode support */
- .card {
-   @apply bg-white border border-gray-200 rounded-lg shadow-sm transition-colors duration-300;
- }
- 
- .dark .card {
-   @apply bg-gray-800 border-gray-700;
- }
- 
- /* Content container styles */
- .content-container {
-   @apply bg-white dark:bg-gray-900 rounded-lg p-6 shadow-sm;
- }
- 
- /* Secondary section background */
- .section-bg-alt {
-   @apply bg-blue-50 dark:bg-gray-800/50 transition-colors duration-300;
- }
+/* Small mono label used for dates, counts and section eyebrows */
+@layer components {
+  .eyebrow {
+    @apply font-mono text-xs uppercase tracking-[0.08em] text-muted;
+  }
+}
 
- /* 3D transform utilities */
- .transform-gpu {
-   transform: translateZ(0);
-   backface-visibility: hidden;
-   -webkit-backface-visibility: hidden;
- }
+/* Code blocks: light theme by default, dark theme in dark mode
+   (astro.config.mjs renders both via shikiConfig.themes) */
+.dark .astro-code,
+.dark .astro-code span {
+  color: var(--shiki-dark) !important;
+  background-color: var(--shiki-dark-bg) !important;
+}
 
- .transform-style-preserve-3d {
-   transform-style: preserve-3d;
-   -webkit-transform-style: preserve-3d;
- }
-
- /* Line clamp fallbacks if plugin isn't working */
- .line-clamp-2 {
-   display: -webkit-box;
-   -webkit-line-clamp: 2;
-   -webkit-box-orient: vertical;
-   overflow: hidden;
- }
-
- .line-clamp-3 {
-   display: -webkit-box;
-   -webkit-line-clamp: 3;
-   -webkit-box-orient: vertical;
-   overflow: hidden;
- }
- 
- /*
- Example: Change the default body font or background color here
- body {
-   @apply bg-gray-50 text-gray-900;
- }
- */ 
+.astro-code {
+  @apply border border-line rounded-lg text-sm leading-relaxed;
+  padding: 1rem 1.25rem;
+}

@@ -1,6 +1,14 @@
 // tailwind.config.js
 // Tailwind CSS configuration for Astro project
-// Customize theme colors, fonts, and breakpoints in the theme section below
+// "Studio minimal" theme: Geist type, ink-on-paper palette.
+// Semantic colors (paper, surface, ink, muted, line) read CSS variables
+// defined in src/styles/global.css, so they switch automatically in dark mode.
+
+const colors = require('tailwindcss/colors');
+const defaultTheme = require('tailwindcss/defaultTheme');
+
+// Lets semantic colors support opacity modifiers, e.g. bg-paper/80
+const token = (name) => `rgb(var(--${name}) / <alpha-value>)`;
 
 /** @type {import('tailwindcss').Config} */
 module.exports = {
@@ -8,56 +16,61 @@ module.exports = {
   darkMode: 'class', // Enable class-based dark mode
   theme: {
     extend: {
-      // Add custom colors here, e.g.:
-      // colors: { primary: '#1DA1F2' },
-      // Add custom font families here, e.g.:
-      // fontFamily: { sans: ['Inter', 'sans-serif'] },
-      // Add custom breakpoints here, e.g.:
-      // screens: { 'xs': '480px', ... }
-      
-      // Add transition support for color changes
-      transitionProperty: {
-        'colors': 'color, background-color, border-color, text-decoration-color, fill, stroke',
+      colors: {
+        paper: token('paper'),
+        surface: token('surface'),
+        ink: token('ink'),
+        muted: token('muted'),
+        line: token('line'),
+        // Warm neutrals everywhere a plain gray-* class is still used
+        gray: colors.stone,
       },
-      
-      // Animation support for Magic UI and Aceternity UI
+      fontFamily: {
+        sans: ['Geist', ...defaultTheme.fontFamily.sans],
+        mono: ['"Geist Mono"', ...defaultTheme.fontFamily.mono],
+      },
       animation: {
-        'spotlight': 'spotlight 2s ease .75s 1 forwards',
-        'shimmer': 'shimmer 2s linear infinite',
-        'spin-slow': 'spin 4s linear infinite',
         'fade-in': 'fadeIn .5s ease-in-out',
       },
       keyframes: {
-        spotlight: {
-          '0%': { opacity: 0, transform: 'translate(-72%, -62%) scale(0.5)' },
-          '100%': { opacity: 1, transform: 'translate(-50%,-40%) scale(1)' },
-        },
-        shimmer: {
-          from: { backgroundPosition: '0 0' },
-          to: { backgroundPosition: '-200% 0' },
-        },
         fadeIn: {
           from: { opacity: 0 },
           to: { opacity: 1 },
         },
       },
-      borderRadius: {
-        'xl': '1rem',
-        '2xl': '1.5rem',
-        '3xl': '2rem',
-        '4xl': '2.5rem',
-      },
       typography: {
         DEFAULT: {
           css: {
-            maxWidth: '100ch', // Wider content than default
-            color: 'inherit',
+            maxWidth: 'none',
+            '--tw-prose-body': 'rgb(var(--ink) / 0.86)',
+            '--tw-prose-headings': 'rgb(var(--ink))',
+            '--tw-prose-lead': 'rgb(var(--muted))',
+            '--tw-prose-links': 'rgb(var(--ink))',
+            '--tw-prose-bold': 'rgb(var(--ink))',
+            '--tw-prose-counters': 'rgb(var(--muted))',
+            '--tw-prose-bullets': 'rgb(var(--muted) / 0.6)',
+            '--tw-prose-hr': 'rgb(var(--line))',
+            '--tw-prose-quotes': 'rgb(var(--ink))',
+            '--tw-prose-quote-borders': 'rgb(var(--ink))',
+            '--tw-prose-captions': 'rgb(var(--muted))',
+            '--tw-prose-code': 'rgb(var(--ink))',
+            '--tw-prose-pre-code': 'rgb(var(--ink))',
+            '--tw-prose-pre-bg': 'rgb(var(--surface))',
+            '--tw-prose-th-borders': 'rgb(var(--line))',
+            '--tw-prose-td-borders': 'rgb(var(--line))',
             a: {
-              color: 'inherit',
-              textDecoration: 'underline',
               fontWeight: '500',
+              textDecorationColor: 'rgb(var(--muted) / 0.5)',
+              textUnderlineOffset: '3px',
+              '&:hover': { textDecorationColor: 'rgb(var(--ink))' },
             },
-            // Add more typography customizations as needed
+            'h1, h2, h3, h4': { fontWeight: '600', letterSpacing: '-0.02em' },
+            blockquote: { fontStyle: 'normal', fontWeight: '400', borderLeftWidth: '2px' },
+            'blockquote p:first-of-type::before': { content: 'none' },
+            'blockquote p:last-of-type::after': { content: 'none' },
+            code: { fontWeight: '400' },
+            'code::before': { content: 'none' },
+            'code::after': { content: 'none' },
           },
         },
       },
@@ -65,6 +78,5 @@ module.exports = {
   },
   plugins: [
     require('@tailwindcss/typography'),
-    // No longer needed: require('@tailwindcss/line-clamp'),
   ],
 };

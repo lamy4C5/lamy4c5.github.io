@@ -1,16 +1,10 @@
 ---
 /**
  * TopVisual.astro
- * Modern hero section with parallax background effect
+ * Page title shown at the top of most pages (BaseLayout `heroTitle`)
  *
  * Props:
  * - title: Text to display as the main heading (defaults to "Welcome")
- * 
- * Features:
- * - Fluid parallax mouse movement
- * - Animated gradient overlay
- * - Subtle text animation
- * - Responsive design
  */
 
 interface Props {
@@ -20,138 +14,6 @@ interface Props {
 const { title = "Welcome" } = Astro.props;
 ---
 
-<!-- Hero section with parallax background effect -->
-<section id="hero-section" class="relative flex items-center justify-center overflow-hidden">
-  <!-- Parallax background div that moves with mouse -->
-  <div id="parallax-bg" class="absolute inset-0 bg-cover bg-center w-[105%] h-[105%] -left-[2.5%] -top-[2.5%]"></div>
-  
-
-  
-  <!-- Hero content with better text visibility and subtle animation -->
-  <div class="relative z-[2] text-center text-white px-6 max-w-4xl mx-auto animate-fade-in">
-    <h1 class="text-4xl md:text-6xl font-bold tracking-tight drop-shadow-lg mb-4">{title}</h1>
-    <div class="w-24 h-1 bg-blue-500/70 mx-auto rounded-full mb-6 animate-shimmer-light"></div>
-  </div>
-</section>
-
-<style>
-  /* High specificity selector to override global styles */
-  body #hero-section {
-    height: 380px !important; /* 326px + 64px navbar height */
-    min-height: 380px !important;
-    margin-top: -40px !important; /* Offset for navbar height */
-    padding-top: 80px !important; /* Add padding to compensate for navbar */
-    position: relative;
-    z-index: 1;
-    overflow: hidden;
-  }
-  
-  /* Parallax background div styling */
-  #parallax-bg {
-    background-image: url('/images/background.jpg');
-    background-position: center 25%; /* Show more of the top portion of image */
-    transition: transform 0.15s cubic-bezier(0.33, 1, 0.68, 1);
-    transform: translate(0, 0);
-    will-change: transform;
-    filter: brightness(0.9) saturate(1.1);
-  }
-  
-  /* Mobile responsiveness */
-  @media (max-width: 768px) {
-    body #hero-section {
-      height: 380px !important;
-      min-height: 380px !important;
-    }
-  }
-
-  /* Custom animations */
-  @keyframes pulse-subtle {
-    0%, 100% { opacity: 0.6; }
-    50% { opacity: 0.8; }
-  }
-
-  @keyframes shimmer-light {
-    0% { background-position: -200px 0; }
-    100% { background-position: 200px 0; }
-  }
-
-  .animate-pulse-subtle {
-    animation: pulse-subtle 6s ease-in-out infinite;
-  }
-
-  .animate-shimmer-light {
-    background: linear-gradient(90deg, 
-      rgba(59, 130, 246, 0.7) 0%, 
-      rgba(147, 197, 253, 0.9) 50%, 
-      rgba(59, 130, 246, 0.7) 100%);
-    background-size: 200px 100%;
-    animation: shimmer-light 3s infinite linear;
-  }
-</style>
-
-<script>
-  document.addEventListener('DOMContentLoaded', () => {
-    const parallaxBg = document.getElementById('parallax-bg');
-    const heroSection = document.getElementById('hero-section');
-    
-    if (parallaxBg && heroSection) {
-      let isMouseInside = false;
-      
-      // Enhanced mouse movement tracking for smoother parallax effect
-      const updateParallax = (e: MouseEvent) => {
-        if (!isMouseInside) return;
-        
-        // Get hero section dimensions and position
-        const rect = heroSection.getBoundingClientRect();
-        const centerX = rect.left + rect.width / 2;
-        const centerY = rect.top + rect.height / 2;
-        
-        // Calculate distance from center (normalized from -1 to 1)
-        const mouseX = (e.clientX - centerX) / (rect.width / 2);
-        const mouseY = (e.clientY - centerY) / (rect.height / 2);
-        
-        // Apply transform with dampening factor for more subtle movement
-        requestAnimationFrame(() => {
-          const offsetX = mouseX * 15; // Reduced from 20px to 15px for subtlety
-          const offsetY = mouseY * 15;
-          parallaxBg.style.transform = `translate(${offsetX}px, ${offsetY}px) scale(1.02)`;
-        });
-      };
-      
-      // Track mouse enter/leave for hero section
-      heroSection.addEventListener('mouseenter', () => {
-        isMouseInside = true;
-        // Smooth transition when mouse enters
-        parallaxBg.style.transition = 'transform 0.4s cubic-bezier(0.33, 1, 0.68, 1)';
-      });
-      
-      heroSection.addEventListener('mouseleave', () => {
-        isMouseInside = false;
-        // Smoother return animation
-        parallaxBg.style.transition = 'transform 0.8s cubic-bezier(0.22, 1, 0.36, 1)';
-        parallaxBg.style.transform = 'translate(0, 0) scale(1)';
-      });
-      
-      // Throttled mouse move handler for better performance
-      let lastExecution = 0;
-      document.addEventListener('mousemove', (e) => {
-        const now = Date.now();
-        if (now - lastExecution > 16) { // ~60fps
-          updateParallax(e);
-          lastExecution = now;
-        }
-      });
-      
-      // Initial subtle movement on page load for visual interest
-      setTimeout(() => {
-        parallaxBg.style.transform = 'translate(5px, -5px) scale(1.01)';
-        setTimeout(() => {
-          if (!isMouseInside) {
-            parallaxBg.style.transform = 'translate(0, 0) scale(1)';
-          }
-        }, 1500);
-      }, 500);
-    }
-  });
-</script>
-
+<header class="mx-auto w-full max-w-5xl px-4 pt-14 sm:px-6 sm:pt-20 animate-fade-in">
+  <h1 class="text-4xl font-semibold tracking-tight sm:text-5xl">{title}</h1>
+</header>

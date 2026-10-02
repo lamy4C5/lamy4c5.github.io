@@ -15,8 +15,12 @@ export default defineConfig({
   ],
   markdown: {
     shikiConfig: {
-      // Choose from Shiki's built-in themes
-      theme: 'github-dark',
+      // Light code blocks on paper, dark ones in dark mode
+      // (the switch happens in src/styles/global.css)
+      themes: {
+        light: 'github-light',
+        dark: 'github-dark',
+      },
       // Enable word wrap to prevent horizontal scrolling
       wrap: true,
     },

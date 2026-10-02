@@ -3,41 +3,81 @@
  * index.astro
  * Homepage for personal website
  *
- * Renders the hero/top visual and main content.
+ * Renders a short intro, the latest posts and projects.
  *
  * To customize:
- * - Edit layout components in src/components/layout/
- * - Add homepage content below the <h1> as needed
+ * - Edit the intro text below
+ * - Change LATEST_POSTS / LATEST_PROJECTS to show more or fewer items
  */
+import { getCollection } from 'astro:content';
 import BaseLayout from "../layouts/BaseLayout.astro";
+import PostCard from '../components/posts/PostCard.astro';
+import ProjectCard from '../components/projects/ProjectCard.astro';
+
+const LATEST_POSTS = 4;
+const LATEST_PROJECTS = 3;
+
+const byNewest = (a: { data: { date: string } }, b: { data: { date: string } }) =>
+  new Date(b.data.date).getTime() - new Date(a.data.date).getTime();
+
+// Same draft rule as the posts page: drafts show in dev only
+const posts = (await getCollection('posts', ({ data }) => import.meta.env.PROD ? !data.draft : true))
+  .sort(byNewest)
+  .slice(0, LATEST_POSTS);
+
+const projects = (await getCollection('projects', ({ data }) => !data.draft))
+  .sort(byNewest)
+  .slice(0, LATEST_PROJECTS);
 ---
 
-<BaseLayout 
-  title="Welcome to My Personal Website" 
+<BaseLayout
+  title="Welcome to My Personal Website"
   description="Personal website with blog, projects, and more"
-  heroTitle="Welcome"
+  showHero={false}
 >
-  <!-- Main content starts below the hero section with proper spacing -->
-  <div class="max-w-4xl mx-auto px-4 py-12">
-    <h1 class="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-4">Welcome to My Personal Website</h1>
-    <p class="text-gray-600 dark:text-gray-300 mb-6">
-      This is my personal website where I share my blog posts, projects, and more about myself.
-      Feel free to explore the different sections and get to know more about me and my work.
-    </p>
-    
-    <!-- Featured content cards -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
-      <div class="p-6 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm hover:shadow-md transition-shadow duration-200 bg-white dark:bg-gray-800">
-        <h2 class="text-xl font-semibold text-gray-800 dark:text-gray-200 mb-2">Latest Posts</h2>
-        <p class="text-gray-600 dark:text-gray-300 mb-4">Check out my latest thoughts and articles.</p>
-        <a href="/posts" class="text-blue-600 dark:text-blue-400 font-medium hover:underline">View Posts &rarr;</a>
+  <div class="mx-auto max-w-5xl space-y-16 px-4 pb-16 pt-14 sm:px-6 sm:pt-20">
+    <section class="max-w-2xl">
+      <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">Welcome to My Personal Website</h1>
+      <p class="mt-4 text-lg leading-relaxed text-muted">
+        This is my personal website where I share my blog posts, projects, and more about myself.
+        Feel free to explore the different sections and get to know more about me and my work.
+      </p>
+    </section>
+
+    <section>
+      <div class="mb-3 flex items-baseline justify-between">
+        <h2 class="eyebrow">Latest posts</h2>
+        <a href="/posts" class="text-sm text-muted transition-colors hover:text-ink">All posts &rarr;</a>
       </div>
-      
-      <div class="p-6 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm hover:shadow-md transition-shadow duration-200 bg-white dark:bg-gray-800">
-        <h2 class="text-xl font-semibold text-gray-800 dark:text-gray-200 mb-2">My Projects</h2>
-        <p class="text-gray-600 dark:text-gray-300 mb-4">Explore the projects I've been working on.</p>
-        <a href="/projects" class="text-blue-600 dark:text-blue-400 font-medium hover:underline">View Projects &rarr;</a>
+      <div class="border-b border-line">
+        {posts.map((post) => (
+          <PostCard
+            title={post.data.title}
+            slug={post.id}
+            description={post.data.description}
+            date={post.data.date}
+            tags={post.data.tags}
+          />
+        ))}
       </div>
-    </div>
+    </section>
+
+    <section>
+      <div class="mb-5 flex items-baseline justify-between">
+        <h2 class="eyebrow">Projects</h2>
+        <a href="/projects" class="text-sm text-muted transition-colors hover:text-ink">All projects &rarr;</a>
+      </div>
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {projects.map((project) => (
+          <ProjectCard
+            title={project.data.title}
+            slug={project.id}
+            description={project.data.description}
+            tags={project.data.tags}
+            coverImage={project.data.coverImage}
+          />
+        ))}
+      </div>
+    </section>
   </div>
-</BaseLayout> 
+</BaseLayout>

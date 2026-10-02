@@ -17,33 +17,32 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   description="My favorite music, playlists, and musical journey"
   heroTitle="Music"
 >
-  <main class="max-w-4xl mx-auto px-4 py-12">
-    <h1 class="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-4">Music</h1>
-    <p class="text-lg text-gray-700 dark:text-gray-300 mb-8">My favorite music, playlists, and musical journey.</p>
+  <div class="mx-auto max-w-5xl px-4 pb-16 pt-8 sm:px-6">
+    <p class="mb-10 max-w-2xl text-lg leading-relaxed text-muted">My favorite music, playlists, and musical journey.</p>
     
     <!-- Placeholder for music content -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-      <div class="p-4 border border-gray-200 dark:border-gray-700 rounded-lg text-center bg-white dark:bg-gray-800">
-        <div class="bg-gray-200 dark:bg-gray-700 rounded aspect-square mb-3 flex items-center justify-center">
-          <span class="text-gray-500 dark:text-gray-400">Album Cover</span>
+    <div class="grid grid-cols-2 gap-6 md:grid-cols-3">
+      <div>
+        <div class="mb-3 flex aspect-square items-center justify-center rounded-lg border border-line bg-surface font-mono text-xs text-muted">
+          album cover
         </div>
-        <h3 class="font-medium text-gray-800 dark:text-gray-200">Album Title</h3>
-        <p class="text-gray-600 dark:text-gray-400 text-sm">Artist Name</p>
+        <h3 class="font-medium text-ink">Album Title</h3>
+        <p class="text-sm text-muted">Artist Name</p>
       </div>
-      <div class="p-4 border border-gray-200 dark:border-gray-700 rounded-lg text-center bg-white dark:bg-gray-800">
-        <div class="bg-gray-200 dark:bg-gray-700 rounded aspect-square mb-3 flex items-center justify-center">
-          <span class="text-gray-500 dark:text-gray-400">Album Cover</span>
+      <div>
+        <div class="mb-3 flex aspect-square items-center justify-center rounded-lg border border-line bg-surface font-mono text-xs text-muted">
+          album cover
         </div>
-        <h3 class="font-medium text-gray-800 dark:text-gray-200">Album Title</h3>
-        <p class="text-gray-600 dark:text-gray-400 text-sm">Artist Name</p>
+        <h3 class="font-medium text-ink">Album Title</h3>
+        <p class="text-sm text-muted">Artist Name</p>
       </div>
-      <div class="p-4 border border-gray-200 dark:border-gray-700 rounded-lg text-center bg-white dark:bg-gray-800">
-        <div class="bg-gray-200 dark:bg-gray-700 rounded aspect-square mb-3 flex items-center justify-center">
-          <span class="text-gray-500 dark:text-gray-400">Album Cover</span>
+      <div>
+        <div class="mb-3 flex aspect-square items-center justify-center rounded-lg border border-line bg-surface font-mono text-xs text-muted">
+          album cover
         </div>
-        <h3 class="font-medium text-gray-800 dark:text-gray-200">Album Title</h3>
-        <p class="text-gray-600 dark:text-gray-400 text-sm">Artist Name</p>
+        <h3 class="font-medium text-ink">Album Title</h3>
+        <p class="text-sm text-muted">Artist Name</p>
       </div>
     </div>
-  </main>
-</BaseLayout> 
+  </div>
+</BaseLayout>

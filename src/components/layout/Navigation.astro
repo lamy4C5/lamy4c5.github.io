@@ -1,10 +1,10 @@
 ---
 /**
  * Navigation.astro
- * Sticky, responsive navigation bar for personal website
+ * Fixed, responsive navigation bar for personal website
  */
 
- import ThemeToggle from '../ui/ThemeToggle.astro';
+import ThemeToggle from '../ui/ThemeToggle.astro';
 
 // Define navigation items
 const navItems = [
@@ -22,67 +22,82 @@ const others = [
   { name: 'Gallery', href: '/gallery' },
   { name: 'Hobbies', href: '/hobbies' },
 ];
+
+// Highlight the section the visitor is currently in
+const current = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isActive = (href: string) =>
+  href === '/' ? current === '/' : current === href || current.startsWith(`${href}/`);
+const othersActive = others.some((item) => isActive(item.href));
+
+const linkClass = 'rounded-md px-3 py-1.5 text-sm lowercase transition-colors hover:text-ink';
 ---
 
-<nav class="main-nav fixed top-0 z-50 w-full transition-all duration-300 backdrop-blur-md border-b border-gray-200/20 dark:border-gray-700/20 glass-nav">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
-    <!-- Logo with modern design -->
-    <a href="/" class="flex-shrink-0 group" aria-label="Home">
-      <div class="h-9 px-4 bg-gradient-to-br from-blue-600 to-blue-500 flex items-center justify-center text-white font-bold text-sm rounded-lg shadow-md border border-blue-700/20 dark:border-blue-600/20 hover:shadow-blue-500/20 hover:scale-105 transition-all duration-300">
-        PW
-      </div>
+<nav id="site-nav" data-scrolled="false" class="fixed inset-x-0 top-0 z-50 border-b border-transparent bg-paper/80 backdrop-blur-md transition-colors duration-300 data-[scrolled=true]:border-line">
+  <div class="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
+    <!-- Avatar + wordmark -->
+    <a href="/" class="flex items-center gap-2.5 text-[15px] font-semibold tracking-tight text-ink" aria-label="Home">
+      <img src="/images/avatar.jpg" alt="" width="28" height="28" class="h-7 w-7 rounded-full object-cover ring-1 ring-line" />
+      <span>Lamy<span class="text-muted">.</span></span>
     </a>
-    
-    <!-- Center section with main navigation -->
-    <div class="flex items-center justify-center flex-grow">
-      <div class="flex items-center space-x-1 sm:space-x-6">
-        {navItems.map(item => (
-          <a href={item.href} class="text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400 font-medium px-3 py-2 rounded-lg hover:bg-gray-100/50 dark:hover:bg-gray-800/50 transition-all duration-300 no-underline" aria-label={item.name}>
-            {item.name}
-          </a>
-        ))}
-      </div>
-    </div>
-    
-    <!-- Right: Others dropdown (desktop) and theme toggle -->
-    <div class="hidden md:flex items-center space-x-3">
+
+    <!-- Desktop links -->
+    <div class="hidden items-center gap-1 md:flex">
+      {navItems.map((item) => (
+        <a
+          href={item.href}
+          class:list={[linkClass, isActive(item.href) ? 'text-ink font-medium' : 'text-muted']}
+          aria-current={isActive(item.href) ? 'page' : undefined}
+        >
+          {item.name}
+        </a>
+      ))}
+
       <div class="relative">
-        <button id="dropdown-toggle" class="text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400 font-medium px-3 py-2 rounded-lg hover:bg-gray-100/50 dark:hover:bg-gray-800/50 transition-all duration-300 flex items-center">
+        <button
+          id="dropdown-toggle"
+          type="button"
+          class:list={[linkClass, 'inline-flex items-center gap-1', othersActive ? 'text-ink font-medium' : 'text-muted']}
+          aria-expanded="false"
+          aria-controls="dropdown-menu"
+        >
           Others
-          <svg class="ml-1 w-4 h-4 transition-transform duration-200" id="dropdown-arrow" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          <svg id="dropdown-arrow" class="h-3.5 w-3.5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
         </button>
-        <div id="dropdown-menu" class="absolute right-0 mt-2 w-48 bg-white/90 dark:bg-gray-800/90 backdrop-blur-md border border-gray-200/30 dark:border-gray-700/30 rounded-xl shadow-lg hidden transition-all duration-300 z-50 overflow-hidden">
-          {others.map(item => (
-            <a href={item.href} class="block px-4 py-3 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-300 no-underline" aria-label={item.name}>
+        <div id="dropdown-menu" class="absolute right-0 mt-2 hidden w-44 rounded-lg border border-line bg-surface p-1 shadow-[0_12px_32px_-12px_rgb(0_0_0/0.25)]">
+          {others.map((item) => (
+            <a
+              href={item.href}
+              class:list={['block rounded-md px-3 py-2 text-sm transition-colors hover:bg-paper hover:text-ink', isActive(item.href) ? 'text-ink' : 'text-muted']}
+              aria-current={isActive(item.href) ? 'page' : undefined}
+            >
               {item.name}
             </a>
           ))}
         </div>
       </div>
+
+      <span class="mx-2 h-4 w-px bg-line" aria-hidden="true"></span>
       <ThemeToggle />
     </div>
-    
-    <!-- Mobile: Hamburger menu and theme toggle -->
-    <div class="md:hidden flex items-center space-x-2">
+
+    <!-- Mobile: theme toggle and menu button -->
+    <div class="flex items-center gap-1 md:hidden">
       <ThemeToggle />
-      <button id="menu-toggle" class="text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400 focus:outline-none p-2 rounded-lg hover:bg-gray-100/50 dark:hover:bg-gray-800/50 transition-all duration-300" aria-label="Open menu">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      <button id="menu-toggle" type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted transition-colors hover:text-ink" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8h16M4 16h16"/></svg>
       </button>
     </div>
   </div>
-  
-  <!-- Mobile menu with improved styling -->
-  <div id="mobile-menu" class="md:hidden bg-white/95 dark:bg-gray-900/95 backdrop-blur-md border-t border-gray-200/30 dark:border-gray-700/30 px-4 pb-4 hidden transition-all duration-300 animate-fade-in">
-    <div class="flex flex-col space-y-1 mt-2">
-      {navItems.map(item => (
-        <a href={item.href} class="text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400 font-medium px-3 py-2 rounded-lg hover:bg-gray-100/50 dark:hover:bg-gray-800/50 transition-all duration-300 no-underline" aria-label={item.name}>
-          {item.name}
-        </a>
-      ))}
-      <div class="border-t border-gray-100/50 dark:border-gray-700/50 my-2"></div>
-      <div class="font-semibold text-gray-700 dark:text-gray-300 mt-2 mb-1 px-3">Others</div>
-      {others.map(item => (
-        <a href={item.href} class="block px-3 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100/50 dark:hover:bg-gray-800/50 rounded-lg transition-all duration-300 no-underline" aria-label={item.name}>
+
+  <!-- Mobile menu -->
+  <div id="mobile-menu" class="hidden border-t border-line bg-paper md:hidden">
+    <div class="mx-auto max-w-5xl px-4 py-3 sm:px-6">
+      {[...navItems, ...others].map((item) => (
+        <a
+          href={item.href}
+          class:list={['block border-b border-line py-3 text-sm lowercase last:border-0', isActive(item.href) ? 'text-ink font-medium' : 'text-muted']}
+          aria-current={isActive(item.href) ? 'page' : undefined}
+        >
           {item.name}
         </a>
       ))}
@@ -90,83 +105,48 @@ const others = [
   </div>
 </nav>
 
-<!-- No spacer div here since we'll handle the spacing in the hero component -->
-
-<style>
-  /* Glass navigation effect */
-  .glass-nav {
-    background-color: rgba(255, 255, 255, 0.8);
-  }
-  
-  :global(.dark) .glass-nav {
-    background-color: rgba(17, 24, 39, 0.8);
-  }
-  
-  /* Add subtle shadow on scroll */
-  .glass-nav.scrolled {
-    @apply shadow-md;
-    background-color: rgba(255, 255, 255, 0.95);
-  }
-  
-  :global(.dark) .glass-nav.scrolled {
-    background-color: rgba(17, 24, 39, 0.95);
-  }
-</style>
-
 <script>
-  document.addEventListener('DOMContentLoaded', () => {
-    const menuToggle = document.getElementById('menu-toggle');
-    const mobileMenu = document.getElementById('mobile-menu');
-    const nav = document.querySelector('nav');
-    const dropdownToggle = document.getElementById('dropdown-toggle');
-    const dropdownMenu = document.getElementById('dropdown-menu');
-    const dropdownArrow = document.getElementById('dropdown-arrow');
-    
-    // Mobile menu toggle
-    if (menuToggle && mobileMenu) {
-      menuToggle.addEventListener('click', () => {
-        mobileMenu.classList.toggle('hidden');
-      });
-    }
-    
-    // Desktop dropdown toggle with rotation animation
-    if (dropdownToggle && dropdownMenu && dropdownArrow) {
-      // Toggle dropdown on click
-      dropdownToggle.addEventListener('click', (e) => {
-        e.stopPropagation();
-        dropdownMenu.classList.toggle('hidden');
-        dropdownArrow.classList.toggle('rotate-180');
-      });
-      
-      // Close dropdown when clicking outside
-      document.addEventListener('click', (e) => {
-        // Cast EventTarget to HTMLElement to fix TypeScript error
-        const target = e.target as HTMLElement;
-        
-        if (!dropdownToggle.contains(target) && !dropdownMenu.contains(target)) {
-          dropdownMenu.classList.add('hidden');
-          dropdownArrow.classList.remove('rotate-180');
-        }
-      });
-      
-      // Close dropdown when menu item is clicked
-      dropdownMenu.querySelectorAll('a').forEach(item => {
-        item.addEventListener('click', () => {
-          dropdownMenu.classList.add('hidden');
-          dropdownArrow.classList.remove('rotate-180');
-        });
-      });
-    }
-    
-    // Add shadow on scroll
-    if (nav) {
-      window.addEventListener('scroll', () => {
-        if (window.scrollY > 10) {
-          nav.classList.add('scrolled');
-        } else {
-          nav.classList.remove('scrolled');
-        }
-      });
-    }
-  });
+  const nav = document.getElementById('site-nav');
+  const menuToggle = document.getElementById('menu-toggle');
+  const mobileMenu = document.getElementById('mobile-menu');
+  const dropdownToggle = document.getElementById('dropdown-toggle');
+  const dropdownMenu = document.getElementById('dropdown-menu');
+  const dropdownArrow = document.getElementById('dropdown-arrow');
+
+  // Mobile menu toggle
+  if (menuToggle && mobileMenu) {
+    menuToggle.addEventListener('click', () => {
+      const open = mobileMenu.classList.toggle('hidden') === false;
+      menuToggle.setAttribute('aria-expanded', String(open));
+    });
+  }
+
+  // Desktop "Others" dropdown
+  if (dropdownToggle && dropdownMenu && dropdownArrow) {
+    const setOpen = (open: boolean) => {
+      dropdownMenu.classList.toggle('hidden', !open);
+      dropdownArrow.classList.toggle('rotate-180', open);
+      dropdownToggle.setAttribute('aria-expanded', String(open));
+    };
+
+    dropdownToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setOpen(dropdownMenu.classList.contains('hidden'));
+    });
+
+    // Close when clicking outside or pressing Escape
+    document.addEventListener('click', (e) => {
+      if (!dropdownMenu.contains(e.target as Node)) setOpen(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') setOpen(false);
+    });
+  }
+
+  // Show a hairline under the navbar once the page scrolls
+  if (nav) {
+    const update = () => { nav.dataset.scrolled = String(window.scrollY > 8); };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+  }
 </script>
